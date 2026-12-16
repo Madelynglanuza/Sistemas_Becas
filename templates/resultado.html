@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resultado del diagnóstico</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="formas-fondo">
+    <span class="forma circulo"></span>
+    <span class="forma anillo"></span>
+    <span class="forma rombo"></span>
+    <span class="forma estrella"></span>
+    <span class="forma circulo pequeno"></span>
+    <span class="forma anillo grande"></span>
+    <span class="forma rombo pequeno"></span>
+    <span class="forma estrella pequeno"></span>
+  </div>
+
+  <canvas id="confeti"></canvas>
+
+  <main class="contenedor">
+    <header class="encabezado">
+      <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Logo Sistema de Becas" class="logo">
+      <h1>Resultado del diagnóstico</h1>
+      <p class="subtitulo">Esto es lo que el motor de inferencia encontró en tu perfil.</p>
+    </header>
+    <section class="bloque">
+  <h2>Estudiante</h2>
+  <p><strong>Nombre:</strong> {{ nombre }}</p>
+  <p><strong>Cédula:</strong> {{ cedula }}</p>
+  <p><strong>Edad:</strong> {{ edad }} años</p>
+  <p><strong>Correo:</strong> {{ correo }}</p>
+  <p><strong>Teléfono:</strong> {{ telefono }}</p>
+  <p><strong>Carrera:</strong> {{ carrera }} — {{ anio }}° año</p>
+</section>
+
+
+    <section class="bloque">
+      <h2>Datos leídos</h2>
+      <p><strong>Promedio:</strong> {{ promedio }}</p>
+      {% if fuente %}<p><strong>Fuente:</strong> {{ fuente }}</p>{% endif %}
+      <p><strong>Ingreso familiar:</strong> C$ {{ ingreso }}</p>
+      <p><strong>Departamento:</strong> {{ departamento }}</p>
+    </section>
+
+    <section class="bloque">
+      <h2>Becas a las que puedes aplicar</h2>
+
+      {% if becas %}
+        <span class="insignia exito">¡Felicidades! Cumples {{ becas|length }} beca(s)</span>
+        {% for beca in becas %}
+          <div class="tarjeta-beca">{{ beca }}</div>
+        {% endfor %}
+      {% else %}
+        <span class="insignia neutro">Sin becas activadas</span>
+        <p>No se activó ninguna beca con los datos ingresados.</p>
+      {% endif %}
+    </section>
+
+    <section class="bloque">
+      <h2>Reglas que se dispararon</h2>
+      {% if reglas %}
+        {% for regla in reglas %}
+          <div class="regla">✓ {{ regla }}</div>
+        {% endfor %}
+      {% else %}
+        <p>Ninguna regla llegó a cumplirse.</p>
+      {% endif %}
+    </section>
+
+    <a href="/" class="boton" style="display:block;text-align:center;text-decoration:none;">Volver a evaluar</a>
+  </main>
+
+  {% if becas %}
+  <script>
+    const canvas = document.getElementById('confeti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colores = ['#6b21a8', '#a855f7', '#15803d', '#22c55e', '#facc15', '#ec4899'];
+    const piezas = [];
+
+    for (let i = 0; i < 140; i++) {
+      piezas.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 8,
+        color: colores[Math.floor(Math.random() * colores.length)],
+        vel: 1.5 + Math.random() * 3,
+        giro: Math.random() * Math.PI,
+        velGiro: (Math.random() - 0.5) * 0.2,
+        balanceo: Math.random() * Math.PI * 2
+      });
+    }
+
+    let frames = 0;
+
+    function animar() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      frames++;
+
+      piezas.forEach(p => {
+        p.y += p.vel;
+        p.balanceo += 0.03;
+        p.x += Math.sin(p.balanceo) * 1.2;
+        p.giro += p.velGiro;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.giro);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+
+      if (frames < 420) {
+        requestAnimationFrame(animar);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    animar();
+  </script>
+  {% endif %}
+</body>
+</html>
